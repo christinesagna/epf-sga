@@ -74,7 +74,7 @@
                     </div>
                 </div>
 
-                <form wire:submit.prevent="save" class="application-stepper" style="background:#fff; border-radius:24px; border:1px solid #e2e8f0; padding:32px; box-shadow:0 20px 50px rgba(15,23,42,0.06);">
+                <form wire:submit.prevent="save" onsubmit="window.itiSync && window.itiSync()" class="application-stepper" style="background:#fff; border-radius:24px; border:1px solid #e2e8f0; padding:32px; box-shadow:0 20px 50px rgba(15,23,42,0.06);">
 
                     {{-- ============================ ÉTAPE 1 ============================ --}}
                     @if ($step === 1)
@@ -107,23 +107,19 @@
                             <div>
                                 <label style="display:block; margin-bottom:8px; font-size:0.875rem; font-weight:600; color:#334155;">Numéro de téléphone <span style="color:#e11d48;">*</span></label>
                                 <div style="position:relative;">
-                                    <span style="pointer-events:none; position:absolute; left:16px; top:50%; transform:translateY(-50%); color:#94a3b8;">
-                                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="height:20px; width:20px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25A2.25 2.25 0 0 0 21.75 19.5v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106a1.125 1.125 0 0 0-1.173.417l-.97 1.293a1.125 1.125 0 0 1-1.21.38 12.035 12.035 0 0 1-7.143-7.143 1.125 1.125 0 0 1 .38-1.21l1.293-.97c.33-.247.5-.656.417-1.073L6.963 3.1A1.125 1.125 0 0 0 5.872 2.25H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z"/></svg>
-                                    </span>
-                                    <input id="telephone" type="text" wire:model.live="telephone" placeholder="+221 77 000 00 00"
-                                           style="height:48px; width:100%; border-radius:16px; border:1px solid {{ $errors->has('telephone') ? '#fb7185' : '#e2e8f0' }}; background:#fff; padding-left:48px; padding-right:16px; color:#0f172a; outline:none; box-shadow:0 1px 2px rgba(0,0,0,0.04);">
+                                    
+                                    <div wire:ignore>
+                                        <input id="phone-intl" type="tel" placeholder="+221 77 000 00 00"
+                                               style="height:48px; width:100%; border-radius:16px; border:1px solid {{ $errors->has('telephone') ? '#fb7185' : '#e2e8f0' }}; background:#fff; padding-left:48px; padding-right:16px; color:#0f172a; outline:none; box-shadow:0 1px 2px rgba(0,0,0,0.04);">
+                                    </div>
+                                    <input id="telephone" type="hidden" wire:model="telephone">
                                 </div>
                                 @error('telephone') <p style="margin-top:8px; font-size:0.875rem; font-weight:500; color:#e11d48;">{{ $message }}</p> @enderror
                             </div>
 
-                            <div>
-                                <label style="display:block; margin-bottom:8px; font-size:0.875rem; font-weight:600; color:#334155;">Date de naissance <span style="color:#e11d48;">*</span></label>
-                                <input id="date_naissance" type="date" wire:model.live="date_naissance"
-                                       style="height:48px; width:100%; border-radius:16px; border:1px solid {{ $errors->has('date_naissance') ? '#fb7185' : '#e2e8f0' }}; background:#fff; padding:0 16px; color:#0f172a; outline:none; box-shadow:0 1px 2px rgba(0,0,0,0.04);">
-                                @error('date_naissance') <p style="margin-top:8px; font-size:0.875rem; font-weight:500; color:#e11d48;">{{ $message }}</p> @enderror
-                            </div>
+                            
 
-                            <div style="grid-column:1 / -1;">
+                            <div>
                                 <label style="display:block; margin-bottom:8px; font-size:0.875rem; font-weight:600; color:#334155;">Adresse e-mail <span style="color:#e11d48;">*</span></label>
                                 <div style="position:relative;">
                                     <span style="pointer-events:none; position:absolute; left:16px; top:50%; transform:translateY(-50%); color:#94a3b8;">
@@ -135,39 +131,11 @@
                                 @error('email') <p style="margin-top:8px; font-size:0.875rem; font-weight:500; color:#e11d48;">{{ $message }}</p> @enderror
                             </div>
 
-                            <div>
-                                <label style="display:block; margin-bottom:8px; font-size:0.875rem; font-weight:600; color:#334155;">Lieu de naissance <span style="color:#e11d48;">*</span></label>
-                                <input id="lieu_naissance" type="text" wire:model.live="lieu_naissance" placeholder="Ville ou pays de naissance"
-                                       style="height:48px; width:100%; border-radius:16px; border:1px solid {{ $errors->has('lieu_naissance') ? '#fb7185' : '#e2e8f0' }}; background:#fff; padding:0 16px; color:#0f172a; outline:none; box-shadow:0 1px 2px rgba(0,0,0,0.04);">
-                                @error('lieu_naissance') <p style="margin-top:8px; font-size:0.875rem; font-weight:500; color:#e11d48;">{{ $message }}</p> @enderror
-                            </div>
+                            
 
-                            <div>
-                                <label style="display:block; margin-bottom:8px; font-size:0.875rem; font-weight:600; color:#334155;">Nationalité <span style="color:#e11d48;">*</span></label>
-                                <select id="nationalite" wire:model.live="nationalite"
-                                        style="height:48px; width:100%; border-radius:16px; border:1px solid {{ $errors->has('nationalite') ? '#fb7185' : '#e2e8f0' }}; background:#fff; padding:0 16px; color:#0f172a; outline:none; box-shadow:0 1px 2px rgba(0,0,0,0.04); appearance:none;">
-                                    <option value="">Sélectionnez votre nationalité</option>
-                                    @foreach (['Sénégalaise','Camerounaise','Ivoirienne','Malienne','Burkinabè','Guinéenne','Togolaise','Béninoise','Française','Marocaine','Tunisienne'] as $n)
-                                        <option value="{{ $n }}">{{ $n }}</option>
-                                    @endforeach
-                                </select>
-                                @error('nationalite') <p style="margin-top:8px; font-size:0.875rem; font-weight:500; color:#e11d48;">{{ $message }}</p> @enderror
-                            </div>
+                            
 
-                            <div style="grid-column:1 / -1;">
-                                <label style="display:block; margin-bottom:8px; font-size:0.875rem; font-weight:600; color:#334155;">Sexe <span style="color:#e11d48;">*</span></label>
-                                <div style="display:flex; align-items:center; gap:32px; padding-top:8px;">
-                                    <label style="display:inline-flex; align-items:center; gap:10px; cursor:pointer; font-size:0.875rem; color:#334155;">
-                                        <input type="radio" wire:model.live="sexe" value="masculin" style="height:18px; width:18px; accent-color:#9d174d;">
-                                        Masculin
-                                    </label>
-                                    <label style="display:inline-flex; align-items:center; gap:10px; cursor:pointer; font-size:0.875rem; color:#334155;">
-                                        <input type="radio" wire:model.live="sexe" value="feminin" style="height:18px; width:18px; accent-color:#9d174d;">
-                                        Féminin
-                                    </label>
-                                </div>
-                                @error('sexe') <p style="margin-top:8px; font-size:0.875rem; font-weight:500; color:#e11d48;">{{ $message }}</p> @enderror
-                            </div>
+                            
                         </div>
                     @endif
 
@@ -175,19 +143,16 @@
                     @if ($step === 2)
                         <div style="display:grid; gap:24px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
                             <div>
-                                <label style="display:block; margin-bottom:8px; font-size:0.875rem; font-weight:600; color:#334155;">Pays <span style="color:#e11d48;">*</span></label>
-                                <input id="pays" type="text" wire:model.live="pays" placeholder="Sénégal"
-                                       style="height:48px; width:100%; border-radius:16px; border:1px solid {{ $errors->has('pays') ? '#fb7185' : '#e2e8f0' }}; background:#fff; padding:0 16px; color:#0f172a; outline:none; box-shadow:0 1px 2px rgba(0,0,0,0.04);">
-                                @error('pays') <p style="margin-top:8px; font-size:0.875rem; font-weight:500; color:#e11d48;">{{ $message }}</p> @enderror
-                            </div>
-
-                            <div>
                                 <label style="display:block; margin-bottom:8px; font-size:0.875rem; font-weight:600; color:#334155;">Dernier diplôme obtenu <span style="color:#e11d48;">*</span></label>
                                 <select id="dernier_diplome" wire:model.live="dernier_diplome"
                                         style="height:48px; width:100%; border-radius:16px; border:1px solid {{ $errors->has('dernier_diplome') ? '#fb7185' : '#e2e8f0' }}; background:#fff; padding:0 16px; color:#0f172a; outline:none; appearance:none;">
                                     <option value="">Sélectionner</option>
-                                    <option value="baccalaureat">Baccalauréat</option>
-                                    <option value="licence">Licence</option>
+                                    <option value="bac">Bac</option>
+                                    <option value="bac+1">Bac+1</option>
+                                    <option value="bac+2">Bac+2</option>
+                                    <option value="bac+3">Bac+3</option>
+                                    <option value="bac+4">Bac+4</option>
+                                    <option value="bac+5">Bac+5</option>
                                 </select>
                                 @error('dernier_diplome') <p style="margin-top:8px; font-size:0.875rem; font-weight:500; color:#e11d48;">{{ $message }}</p> @enderror
                             </div>
@@ -197,18 +162,11 @@
                                 <select id="serie_baccalaureat" wire:model.live="serie_baccalaureat"
                                         style="height:48px; width:100%; border-radius:16px; border:1px solid #e2e8f0; background:#fff; padding:0 16px; color:#0f172a; outline:none; appearance:none;">
                                     <option value="">Sélectionner une série</option>
-                                    <option value="S">Série S</option>
-                                    <option value="L">Série L</option>
-                                    <option value="G">Série G</option>
+                                    <option value="S">Série scientifique et technique</option>
+                                    <option value="L">Série littéraire</option>
+                                    <option value="G">Série Gestion</option>
                                 </select>
                                 @error('serie_baccalaureat') <p style="margin-top:8px; font-size:0.875rem; font-weight:500; color:#e11d48;">{{ $message }}</p> @enderror
-                            </div>
-
-                            <div style="grid-column:1 / -1;">
-                                <label style="display:block; margin-bottom:8px; font-size:0.875rem; font-weight:600; color:#334155;">Adresse <span style="color:#e11d48;">*</span></label>
-                                <textarea id="adresse" rows="4" wire:model.live="adresse" placeholder="Votre adresse complète"
-                                          style="width:100%; border-radius:16px; border:1px solid {{ $errors->has('adresse') ? '#fb7185' : '#e2e8f0' }}; background:#fff; padding:16px; color:#0f172a; outline:none; box-shadow:0 1px 2px rgba(0,0,0,0.04); resize:vertical;"></textarea>
-                                @error('adresse') <p style="margin-top:8px; font-size:0.875rem; font-weight:500; color:#e11d48;">{{ $message }}</p> @enderror
                             </div>
                         </div>
                     @endif
@@ -311,8 +269,6 @@
                                     <div><p style="font-size:0.75rem; color:#64748b; text-transform:uppercase;">Nom</p><p style="font-weight:600;">{{ $nom }} {{ $prenom }}</p></div>
                                     <div><p style="font-size:0.75rem; color:#64748b; text-transform:uppercase;">E-mail</p><p style="font-weight:600;">{{ $email }}</p></div>
                                     <div><p style="font-size:0.75rem; color:#64748b; text-transform:uppercase;">Téléphone</p><p style="font-weight:600;">{{ $telephone }}</p></div>
-                                    <div><p style="font-size:0.75rem; color:#64748b; text-transform:uppercase;">Naissance</p><p style="font-weight:600;">{{ $date_naissance }}</p></div>
-                                    <div><p style="font-size:0.75rem; color:#64748b; text-transform:uppercase;">Pays</p><p style="font-weight:600;">{{ $pays }}</p></div>
                                     <div><p style="font-size:0.75rem; color:#64748b; text-transform:uppercase;">Formation</p><p style="font-weight:600;">{{ $selectedProgramme['nom'] }} @if($selectedProgrammeNiveau) ({{ $selectedProgrammeNiveau['libelle'] }}) @endif</p></div>
                                 </div>
                             </div>
@@ -328,7 +284,7 @@
                         </button>
 
                         @if ($step < count($stepsMeta))
-                            <button type="button" wire:click="nextStep"
+                            <button type="button" wire:click="nextStep" onclick="window.itiSync && window.itiSync()"
                                     style="display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:16px; background:#2563eb; color:#fff; padding:12px 20px; font-size:0.875rem; font-weight:600; border:none; cursor:pointer; box-shadow:0 8px 20px rgba(37,99,235,0.25); transition:background .2s ease;"
                                     onmouseover="this.style.background='#1d4ed8'" onmouseout="this.style.background='#2563eb'">
                                 Suivant
@@ -377,4 +333,105 @@
             </aside>
         </div>
     @endif
+
+<!-- intl-tel-input CSS is bundled via Vite (imported in resources/js/app.js) -->
+<script>
+    (function () {
+        // "livewire:load" n'existe pas en Livewire 3/4 (=> ce bloc ne se déclenchait jamais).
+        // De plus, app.js est un <script type="module"> donc différé : il peut s'exécuter
+        // APRES un script inline placé plus bas dans le HTML. On attend donc DOMContentLoaded
+        // (qui se déclenche après les scripts différés), avec un petit polling de secours
+        // si jamais window.intlTelInput n'est toujours pas prêt.
+        function whenReady(fn) {
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', fn);
+            } else {
+                fn();
+            }
+        }
+
+        function initPhoneField() {
+            const input = document.querySelector('#phone-intl');
+            const hidden = document.querySelector('#telephone');
+
+            if (! input || ! hidden) {
+                return; // pas sur l'étape 1
+            }
+
+            if (! window.intlTelInput) {
+                // app.js pas encore prêt : on réessaie un peu plus tard
+                setTimeout(initPhoneField, 50);
+                return;
+            }
+
+            if (input.dataset.itiInit === '1') {
+                return; // déjà initialisé pour cet élément
+            }
+            input.dataset.itiInit = '1';
+
+            const itiOptions = {
+                separateDialCode: true,
+                preferredCountries: ['sn', 'fr', 'us', 'ca', 'ma'],
+                initialCountry: 'sn',
+            };
+
+            if (window.intlTelInputUtilsUrl) {
+                itiOptions.utilsScript = window.intlTelInputUtilsUrl;
+            }
+
+            const iti = window.intlTelInput(input, itiOptions);
+
+            function sync() {
+                try {
+                    const number = iti.getNumber();
+                    hidden.value = number;
+                    hidden.dispatchEvent(new Event('input', { bubbles: true }));
+                    hidden.dispatchEvent(new Event('change', { bubbles: true }));
+                } catch (e) {
+                    // ignore
+                }
+            }
+
+            // expose sync pour forcer une synchro de dernière seconde avant l'envoi Livewire
+            window.itiSync = sync;
+
+            input.addEventListener('countrychange', sync);
+
+            input.addEventListener('blur', function () {
+                if (input.value.trim() === '') {
+                    hidden.value = '';
+                    hidden.dispatchEvent(new Event('input', { bubbles: true }));
+                    hidden.dispatchEvent(new Event('change', { bubbles: true }));
+                    return;
+                }
+
+                if (! iti.isValidNumber()) {
+                    input.style.borderColor = '#fb7185';
+                } else {
+                    input.style.borderColor = '{{ $errors->has('telephone') ? '#fb7185' : '#e2e8f0' }}';
+                    hidden.value = iti.getNumber();
+                    hidden.dispatchEvent(new Event('input', { bubbles: true }));
+                    hidden.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            });
+
+            input.addEventListener('change', sync);
+            input.addEventListener('input', sync);
+
+            // synchro immédiate si un numéro était déjà tapé avant l'init (ex: retour arrière navigateur)
+            sync();
+        }
+
+        whenReady(initPhoneField);
+
+        // Quand on quitte l'étape 1 puis qu'on y revient, Livewire recrée un TOUT NOUVEAU
+        // <div wire:ignore> (il n'est pas "préservé" puisque le bloc conditionnel de l'étape 1
+        // est entièrement retiré du DOM, pas juste masqué) => il faut réinitialiser à chaque
+        // rendu Livewire, sans recharger la page.
+        document.addEventListener('livewire:init', function () {
+            Livewire.hook('morph.updated', () => initPhoneField());
+        });
+        document.addEventListener('livewire:navigated', initPhoneField);
+    })();
+</script>
 </div>

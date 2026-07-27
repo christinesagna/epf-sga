@@ -1,3 +1,14 @@
+// intl-tel-input (imported via package exports)
+// Import styles using the package's `styles` export so Vite bundles flags properly.
+import 'intl-tel-input/styles';
+// Use the bundled version that includes utils to avoid needing an external utils script URL.
+import intlTelInputWithUtils from 'intl-tel-input/intlTelInputWithUtils';
+
+// Expose initializer on `window` for use in inline scripts. This variant includes utils so
+// `getNumber()` and `isValidNumber()` work without loading a separate utils file.
+window.intlTelInput = intlTelInputWithUtils;
+window.intlTelInputUtilsUrl = null;
+
 const synchroniserMotifRejet = (select, effacerSiMasque = false) => {
     const formulaire = select.closest('[data-document-control]');
     const conteneurMotif = formulaire?.querySelector('[data-rejection-reason]');

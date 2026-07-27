@@ -35,21 +35,12 @@ class Formulaire extends Component
 
     public string $telephone = '';
 
-    public string $date_naissance = '';
 
     public string $email = '';
 
-    public string $lieu_naissance = '';
-
-    public string $nationalite = '';
-
-    public string $sexe = '';
+    
 
     // ===== Étape 2 : Informations académiques =====
-    public string $pays = '';
-
-    public string $adresse = '';
-
     public string $dernier_diplome = '';
 
     public string $serie_baccalaureat = '';
@@ -216,13 +207,7 @@ class Formulaire extends Component
                 'nom' => $validated['nom'],
                 'prenom' => $validated['prenom'],
                 'telephone' => $validated['telephone'],
-                'date_naissance' => $validated['date_naissance'],
                 'email' => mb_strtolower($validated['email']),
-                'pays' => $validated['pays'],
-                'adresse' => $validated['adresse'],
-                'lieu_naissance' => $validated['lieu_naissance'] ?? null,
-                'nationalite' => $validated['nationalite'] ?? null,
-                'sexe' => $validated['sexe'] ?? null,
             ]);
             $candidat->save();
 
@@ -283,9 +268,8 @@ class Formulaire extends Component
     public function startNewApplication(): void
     {
         $this->reset([
-            'step', 'nom', 'prenom', 'telephone', 'date_naissance', 'email',
-            'lieu_naissance', 'nationalite', 'sexe',
-            'pays', 'adresse', 'dernier_diplome', 'serie_baccalaureat',
+            'step', 'nom', 'prenom', 'telephone', 'email',
+            'dernier_diplome', 'serie_baccalaureat',
             'programme_id', 'programme_niveau_id', 'documents', 'submitted', 'emailSent',
         ]);
         $this->step = 1;
@@ -308,8 +292,8 @@ class Formulaire extends Component
     protected function validateCurrentStep(): void
     {
         $rules = match ($this->step) {
-            1 => Arr::only($this->rules(), ['nom', 'prenom', 'telephone', 'date_naissance', 'email', 'lieu_naissance', 'nationalite', 'sexe']),
-            2 => Arr::only($this->rules(), ['pays', 'adresse', 'dernier_diplome', 'serie_baccalaureat']),
+            1 => Arr::only($this->rules(), ['nom', 'prenom', 'telephone', 'email']),
+            2 => Arr::only($this->rules(), ['dernier_diplome', 'serie_baccalaureat']),
             3 => Arr::only($this->rules(), ['programme_id', 'programme_niveau_id']),
             4 => $this->documentsValidationRules(),
             default => [],
@@ -323,14 +307,10 @@ class Formulaire extends Component
             'nom' => ['required', 'string', 'max:100'],
             'prenom' => ['required', 'string', 'max:100'],
             'telephone' => ['required', 'string', 'max:30'],
-            'date_naissance' => ['required', 'date', 'before_or_equal:today'],
+            
             'email' => ['required', 'email:rfc,dns', 'max:255'],
-            'lieu_naissance' => ['required', 'string', 'max:120'],
-            'nationalite' => ['required', 'string', 'max:80'],
-            'sexe' => ['required', 'in:masculin,feminin'],
-            'pays' => ['required', 'string', 'max:100'],
-            'adresse' => ['required', 'string', 'max:500'],
-            'dernier_diplome' => ['required', 'in:baccalaureat,licence'],
+            
+            'dernier_diplome' => ['required', 'in:bac,bac+1,bac+2,bac+3,bac+4,bac+5'],
             'serie_baccalaureat' => ['nullable', 'in:S,L,G'],
             'programme_id' => [
                 'required',
@@ -365,13 +345,7 @@ class Formulaire extends Component
             'nom' => 'nom',
             'prenom' => 'prénom',
             'telephone' => 'numéro de téléphone',
-            'date_naissance' => 'date de naissance',
             'email' => 'adresse e-mail',
-            'lieu_naissance' => 'lieu de naissance',
-            'nationalite' => 'nationalité',
-            'sexe' => 'sexe',
-            'pays' => 'pays',
-            'adresse' => 'adresse',
             'dernier_diplome' => 'dernier diplôme obtenu',
             'serie_baccalaureat' => 'série du Baccalauréat',
             'programme_id' => 'formation visée',
@@ -471,13 +445,7 @@ class Formulaire extends Component
         $champsComplets = ! blank($this->nom)
             && ! blank($this->prenom)
             && ! blank($this->telephone)
-            && ! blank($this->date_naissance)
             && ! blank($this->email)
-            && ! blank($this->lieu_naissance)
-            && ! blank($this->nationalite)
-            && ! blank($this->sexe)
-            && ! blank($this->pays)
-            && ! blank($this->adresse)
             && ! blank($this->dernier_diplome)
             && ! blank($this->programme_id)
             && ! blank($this->programme_niveau_id);

@@ -28,7 +28,7 @@
         <div class="navbar-inner">
             <a href="{{ url('/') }}" class="logo-link">
                 <img src="{{ asset('logo.jpg') }}" alt="Logo EPF SGA" />
-                <span>EPF Africa</span>
+                
             </a>
             <div class="nav-actions">
                 <a href="{{ url('/') }}" class="header-link">
