@@ -11,10 +11,7 @@
         <div class="hero-inner">
 
             <div class="hero-text">
-                <span class="hero-badge fade-in fade-in-1">
-                    <span class="hero-badge-dot"></span>
-                    EPF AFRICA
-                </span>
+                
 
                 <h1 class="hero-title fade-in fade-in-2">
                     Votre avenir<br>
