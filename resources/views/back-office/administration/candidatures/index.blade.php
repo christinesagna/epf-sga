@@ -1,13 +1,12 @@
 <x-administration-layout>
-    <section class="rounded-3xl bg-epf-purple px-6 py-8 text-white shadow-[0_24px_70px_rgba(38,0,82,0.16)] sm:px-9">
-        <p class="text-xs font-bold uppercase tracking-[0.22em] text-red-200">Supervision des dossiers</p>
-        <h1 class="mt-3 text-3xl font-bold sm:text-4xl">Toutes les candidatures</h1>
-        <p class="mt-4 max-w-3xl leading-7 text-purple-100">
-            Consultez les dossiers soumis, leur affectation et leur progression dans les services Admission et Jury. Cet espace est en lecture seule.
-        </p>
+    <section class="rounded-xl bg-epf-purple px-5 py-3 text-white shadow-[0_14px_40px_rgba(38,0,82,0.12)] sm:px-7 sm:py-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h1 class="text-xl font-bold sm:text-2xl">Toutes les candidatures</h1>
+            <span class="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-purple-100">Consultation en lecture seule</span>
+        </div>
     </section>
 
-    <section class="mt-8" aria-labelledby="liste-candidatures-title">
+    <section class="mt-4" aria-labelledby="liste-candidatures-title">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
                 <p class="text-sm font-bold uppercase tracking-[0.16em] text-epf-red">Dossiers</p>

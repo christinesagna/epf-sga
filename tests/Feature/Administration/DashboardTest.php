@@ -140,8 +140,16 @@ class DashboardTest extends TestCase
             ->assertSee('Niveaux configurés')
             ->assertSee('Admission : 1 · Jury : 1')
             ->assertSee('Admises : 2 · Refusées : 1')
-            ->assertSee('Gérer les utilisateurs')
-            ->assertSee('Gérer les programmes')
+            ->assertSee('data-navigation-icon="dashboard"', escape: false)
+            ->assertSee('data-navigation-icon="utilisateurs"', escape: false)
+            ->assertSee('data-navigation-icon="programmes"', escape: false)
+            ->assertSee('data-navigation-icon="documents"', escape: false)
+            ->assertSee('data-navigation-icon="candidatures"', escape: false)
+            ->assertDontSee('Accès rapides')
+            ->assertDontSee('Gérer le back-office')
+            ->assertDontSee('Évolutions prévues')
+            ->assertDontSee('Prochaine évolution administrative')
+            ->assertDontSee('Historiques administratifs')
             ->assertDontSee('Module en préparation')
             ->assertDontSee('La gestion des comptes internes permettra');
 

@@ -1,12 +1,8 @@
 <x-administration-layout>
-    <section class="rounded-3xl bg-epf-purple px-6 py-8 text-white shadow-[0_24px_70px_rgba(38,0,82,0.16)] sm:px-9">
-        <div class="flex flex-wrap items-end justify-between gap-6">
-            <div>
-                <p class="text-xs font-bold uppercase tracking-[0.22em] text-red-200">Pièces justificatives</p>
-                <h1 class="mt-3 text-3xl font-bold sm:text-4xl">Gestion des documents</h1>
-                <p class="mt-4 max-w-3xl leading-7 text-purple-100">Définissez les pièces acceptées, leurs formats et leur taille. Leur utilisation se configure ensuite pour chaque niveau.</p>
-            </div>
-            <a href="{{ route('administration.documents.create') }}" class="rounded-xl bg-epf-red px-6 py-3 font-bold text-white transition hover:bg-epf-red-dark focus:outline-none focus:ring-4 focus:ring-red-200">Créer un type de document</a>
+    <section class="rounded-xl bg-epf-purple px-5 py-3 text-white shadow-[0_14px_40px_rgba(38,0,82,0.12)] sm:px-7 sm:py-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h1 class="text-xl font-bold sm:text-2xl">Gestion des documents</h1>
+            <a href="{{ route('administration.documents.create') }}" class="rounded-lg bg-epf-red px-4 py-2 text-sm font-bold text-white transition hover:bg-epf-red-dark focus:outline-none focus:ring-4 focus:ring-red-200">Créer un type de document</a>
         </div>
     </section>
 

@@ -14,28 +14,35 @@ class DashboardController extends Controller
     {
         Gate::authorize('viewAny', Candidature::class);
 
-        $candidaturesRecues = Candidature::query()
+        $comptesParStatut = Candidature::query()
             ->where('statut', '!=', CandidatureStatut::BROUILLON)
-            ->count();
+            ->selectRaw('statut, COUNT(*) as total')
+            ->groupBy('statut')
+            ->pluck('total', 'statut');
+
+        $nombre = fn (CandidatureStatut $statut): int => (int) $comptesParStatut->get($statut->value, 0);
+        $candidaturesRecues = (int) $comptesParStatut->sum();
+        $nouvellesCandidatures = $nombre(CandidatureStatut::SOUMISE);
 
         return view('back-office.admission.dashboard', [
             'candidaturesRecues' => $candidaturesRecues,
-            'nouvellesCandidatures' => Candidature::query()
-                ->where('statut', CandidatureStatut::SOUMISE)
-                ->count(),
-            'dossiersEnTraitement' => Candidature::query()
-                ->where('statut', CandidatureStatut::EN_TRAITEMENT_ADMISSION)
-                ->count(),
-            'complementsEnAttente' => Candidature::query()
-                ->where('statut', CandidatureStatut::COMPLEMENT_ADMISSION)
-                ->count(),
+            'nouvellesCandidatures' => $nouvellesCandidatures,
+            'dossiersEnTraitement' => $nombre(CandidatureStatut::EN_TRAITEMENT_ADMISSION),
+            'complementsEnAttente' => $nombre(CandidatureStatut::COMPLEMENT_ADMISSION),
             'mesDossiers' => Candidature::query()
                 ->where('agent_admission_id', auth()->id())
                 ->count(),
-            'candidaturesRecentes' => Candidature::query()
-                ->where('statut', '!=', CandidatureStatut::BROUILLON)
+            'nouvellesATraiter' => Candidature::query()
+                ->where('statut', CandidatureStatut::SOUMISE)
                 ->with(['candidat', 'programme', 'programmeNiveau.niveau'])
                 ->orderByDesc('submitted_at')
+                ->orderByDesc('id')
+                ->limit(5)
+                ->get(),
+            'dossiersTransmisRecents' => Candidature::query()
+                ->whereIn('statut', CandidatureStatut::valeursVisiblesParJury())
+                ->with(['candidat', 'programme'])
+                ->orderByDesc('updated_at')
                 ->orderByDesc('id')
                 ->limit(5)
                 ->get(),

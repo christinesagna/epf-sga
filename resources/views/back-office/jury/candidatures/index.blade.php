@@ -1,10 +1,6 @@
 <x-jury-layout>
-    <section class="rounded-3xl bg-epf-purple px-6 py-8 text-white shadow-[0_24px_70px_rgba(38,0,82,0.16)] sm:px-9">
-        <p class="text-xs font-bold uppercase tracking-[0.22em] text-red-200">Étude des candidatures</p>
-        <h1 class="mt-3 text-3xl font-bold sm:text-4xl">Dossiers transmis au jury</h1>
-        <p class="mt-4 max-w-3xl leading-7 text-purple-100">
-            Seuls les dossiers ayant terminé le contrôle du service d’admission sont visibles ici.
-        </p>
+    <section class="rounded-xl bg-epf-purple px-5 py-3 text-white shadow-[0_14px_40px_rgba(38,0,82,0.12)] sm:px-7 sm:py-4">
+        <h1 class="text-xl font-bold sm:text-2xl">Dossiers du jury</h1>
     </section>
 
     @if ($errors->any())
@@ -18,7 +14,7 @@
         </div>
     @endif
 
-    <section class="mt-8">
+    <section class="mt-4">
         <form method="GET" action="{{ route('jury.candidatures.index') }}" class="grid gap-4 rounded-2xl border border-purple-100 bg-white p-5 lg:grid-cols-3">
             <div class="lg:col-span-2">
                 <x-input-label for="recherche" value="Rechercher un candidat" />
@@ -104,10 +100,20 @@
                                 <p class="mt-1 text-xs text-epf-muted">{{ $candidature->programmeNiveau?->niveau?->libelle ?? 'Niveau non renseigné' }}</p>
                             </td>
                             <td class="px-5 py-5 text-sm text-epf-muted">{{ $candidature->submitted_at?->format('d/m/Y H:i') ?? 'Non renseignée' }}</td>
-                            <td class="px-5 py-5 text-sm font-semibold">{{ $candidature->statut->libelle() }}</td>
+                            <td class="px-5 py-5">
+                                @if ($candidature->statut === \App\Enums\CandidatureStatut::TRANSMISE_AU_JURY)
+                                    <span class="inline-flex rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-epf-red">Nouveau · À étudier</span>
+                                @elseif ($candidature->statut === \App\Enums\CandidatureStatut::COMPLEMENT_JURY)
+                                    <span class="inline-flex rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">Complément attendu</span>
+                                @elseif ($candidature->statut === \App\Enums\CandidatureStatut::ADMISE)
+                                    <span class="inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-green-800">Traitée · Admise</span>
+                                @else
+                                    <span class="inline-flex rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-800">Traitée · Refusée</span>
+                                @endif
+                            </td>
                             <td class="px-5 py-5 text-right">
                                 <a href="{{ route('jury.candidatures.show', $candidature) }}" class="inline-flex rounded-xl border border-purple-200 px-4 py-2 text-sm font-semibold text-epf-purple focus:outline-none focus:ring-4 focus:ring-purple-100">
-                                    Consulter
+                                    {{ $candidature->statut === \App\Enums\CandidatureStatut::TRANSMISE_AU_JURY ? 'Étudier' : 'Consulter' }}
                                 </a>
                             </td>
                         </tr>

@@ -47,10 +47,10 @@ class ConsultationCandidaturesTest extends TestCase
     {
         $jury = User::factory()->jury()->create();
         $this->creerCandidature(CandidatureStatut::SOUMISE, 'Invisible');
-        $this->creerCandidature(CandidatureStatut::TRANSMISE_AU_JURY, 'À étudier');
+        $nouveauDossier = $this->creerCandidature(CandidatureStatut::TRANSMISE_AU_JURY, 'À étudier');
         $this->creerCandidature(CandidatureStatut::COMPLEMENT_JURY, 'Complément');
-        $this->creerCandidature(CandidatureStatut::ADMISE, 'Admise');
-        $this->creerCandidature(CandidatureStatut::REFUSEE, 'Refusée');
+        $dossierAdmis = $this->creerCandidature(CandidatureStatut::ADMISE, 'Admise');
+        $dossierRefuse = $this->creerCandidature(CandidatureStatut::REFUSEE, 'Refusée');
 
         $this->actingAs($jury)
             ->get(route('jury.dashboard'))
@@ -59,6 +59,20 @@ class ConsultationCandidaturesTest extends TestCase
             ->assertViewHas('aEtudier', 1)
             ->assertViewHas('complementsEnAttente', 1)
             ->assertViewHas('decisionsRendues', 2)
+            ->assertViewHas(
+                'dossiersATraiter',
+                fn ($dossiers): bool => $dossiers->modelKeys() === [$nouveauDossier->id],
+            )
+            ->assertViewHas(
+                'dossiersTraitesRecents',
+                fn ($dossiers): bool => $dossiers->pluck('id')->sort()->values()->all()
+                    === collect([$dossierAdmis->id, $dossierRefuse->id])->sort()->values()->all(),
+            )
+            ->assertSee('Nouveaux dossiers à étudier')
+            ->assertSee('Nouveau · À étudier')
+            ->assertSee('Dossiers traités récemment')
+            ->assertSee('data-navigation-icon="dashboard"', escape: false)
+            ->assertSee('data-navigation-icon="dossiers"', escape: false)
             ->assertDontSee('Invisible');
     }
 
@@ -87,6 +101,7 @@ class ConsultationCandidaturesTest extends TestCase
             ]))
             ->assertOk()
             ->assertSee('Awa')
+            ->assertSee('Nouveau · À étudier')
             ->assertDontSee('Moussa')
             ->assertDontSee('Invisible')
             ->assertViewHas('candidatures', fn ($dossiers): bool => $dossiers->total() === 1);
@@ -96,6 +111,36 @@ class ConsultationCandidaturesTest extends TestCase
                 'statut' => CandidatureStatut::SOUMISE->value,
             ]))
             ->assertSessionHasErrors('statut');
+    }
+
+    public function test_la_liste_place_les_nouveaux_dossiers_avant_les_dossiers_traites(): void
+    {
+        $jury = User::factory()->jury()->create();
+        $nouveauDossier = $this->creerCandidature(
+            CandidatureStatut::TRANSMISE_AU_JURY,
+            'Nouveau',
+        );
+        $dossierTraite = $this->creerCandidature(
+            CandidatureStatut::ADMISE,
+            'Déjà traitée',
+        );
+
+        Candidature::query()
+            ->whereKey($nouveauDossier->getKey())
+            ->update(['updated_at' => now()->subDays(2)]);
+        Candidature::query()
+            ->whereKey($dossierTraite->getKey())
+            ->update(['updated_at' => now()]);
+
+        $this->actingAs($jury)
+            ->get(route('jury.candidatures.index'))
+            ->assertOk()
+            ->assertSee('Nouveau · À étudier')
+            ->assertSee('Traitée · Admise')
+            ->assertViewHas(
+                'candidatures',
+                fn ($dossiers): bool => $dossiers->first()->id === $nouveauDossier->id,
+            );
     }
 
     public function test_un_jure_consulte_un_dossier_transmis_mais_pas_un_dossier_d_admission(): void

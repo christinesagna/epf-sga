@@ -86,31 +86,78 @@
     </section>
 
     <section class="mt-6 rounded-2xl border border-purple-100 bg-white p-6 shadow-sm">
-        <p class="text-sm font-bold uppercase tracking-[0.16em] text-epf-red">Traçabilité</p>
-        <h2 class="mt-2 text-xl font-bold">Historique du dossier</h2>
-        <div class="mt-5 space-y-3">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+                <p class="text-sm font-bold uppercase tracking-[0.16em] text-epf-red">Traçabilité</p>
+                <h2 class="mt-2 text-xl font-bold">Historique du dossier</h2>
+            </div>
+            <span class="rounded-full bg-epf-lavender px-3 py-1 text-xs font-bold text-epf-purple">
+                {{ $candidature->historiques->count() }} {{ $candidature->historiques->count() > 1 ? 'actions enregistrées' : 'action enregistrée' }}
+            </span>
+        </div>
+
+        <div class="mt-6">
             @forelse ($candidature->historiques as $historique)
-                <article class="flex flex-col gap-3 rounded-xl border border-purple-100 bg-epf-lavender p-4 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                        <p class="font-bold">
-                            @if (($historique->metadata['action'] ?? null) === 'reorientation')
-                                Réorientation du dossier
-                            @else
-                                {{ \App\Enums\CandidatureStatut::tryFrom($historique->nouveau_statut)?->libelle() ?? $historique->nouveau_statut }}
-                            @endif
-                        </p>
-                        @if (($historique->metadata['action'] ?? null) === 'reorientation')
-                            <p class="mt-1 text-sm font-semibold">{{ $programmesHistorique->get($historique->metadata['ancien_programme_id'] ?? null, 'Programme précédent') }} → {{ $programmesHistorique->get($historique->metadata['nouveau_programme_id'] ?? null, 'Nouveau programme') }}</p>
+                <article class="relative pb-6 pl-12 last:pb-0">
+                    @unless ($loop->last)
+                        <span class="absolute left-[1.125rem] top-9 h-[calc(100%-1.5rem)] w-px bg-purple-200" aria-hidden="true"></span>
+                    @endunless
+
+                    <span class="absolute left-0 top-0 flex size-9 items-center justify-center rounded-full bg-epf-purple text-white ring-4 ring-purple-100" aria-hidden="true">
+                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 6 9 17l-5-5" />
+                        </svg>
+                    </span>
+
+                    <div class="rounded-2xl border border-purple-100 bg-epf-lavender p-4 sm:p-5">
+                        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                            <div>
+                                <p class="font-bold text-epf-purple">
+                                    @if (($historique->metadata['action'] ?? null) === 'reorientation')
+                                        Réorientation du dossier
+                                    @else
+                                        {{ \App\Enums\CandidatureStatut::tryFrom($historique->nouveau_statut)?->libelle() ?? $historique->nouveau_statut }}
+                                    @endif
+                                </p>
+
+                                @if (($historique->metadata['action'] ?? null) === 'reorientation')
+                                    <p class="mt-2 text-sm font-semibold">
+                                        {{ $programmesHistorique->get($historique->metadata['ancien_programme_id'] ?? null, 'Programme précédent') }}
+                                        <span class="mx-1 text-epf-red" aria-hidden="true">→</span>
+                                        {{ $programmesHistorique->get($historique->metadata['nouveau_programme_id'] ?? null, 'Nouveau programme') }}
+                                    </p>
+                                @elseif ($historique->ancien_statut)
+                                    <p class="mt-2 text-sm text-epf-muted">
+                                        {{ \App\Enums\CandidatureStatut::tryFrom($historique->ancien_statut)?->libelle() ?? $historique->ancien_statut }}
+                                        <span class="mx-1 text-epf-red" aria-hidden="true">→</span>
+                                        {{ \App\Enums\CandidatureStatut::tryFrom($historique->nouveau_statut)?->libelle() ?? $historique->nouveau_statut }}
+                                    </p>
+                                @endif
+                            </div>
+
+                            <time class="shrink-0 text-xs font-semibold text-epf-muted" datetime="{{ $historique->created_at->toIso8601String() }}">
+                                {{ $historique->created_at->format('d/m/Y à H:i') }}
+                            </time>
+                        </div>
+
+                        @if ($historique->commentaire)
+                            <p class="mt-3 border-l-2 border-purple-200 pl-3 text-sm leading-6 text-epf-muted">{{ $historique->commentaire }}</p>
                         @endif
-                        @if ($historique->commentaire)<p class="mt-1 text-sm text-epf-muted">{{ $historique->commentaire }}</p>@endif
-                    </div>
-                    <div class="shrink-0 text-xs text-epf-muted sm:text-right">
-                        <p>{{ $acteursHistorique->get($historique->acteur_id, ucfirst($historique->acteur_type)) }}</p>
-                        <time class="mt-1 block">{{ $historique->created_at->format('d/m/Y H:i') }}</time>
+
+                        <div class="mt-4 flex items-center gap-2 border-t border-purple-100 pt-3 text-xs text-epf-muted">
+                            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="8" r="4" />
+                                <path d="M4 21a8 8 0 0 1 16 0" />
+                            </svg>
+                            <span>Action réalisée par <strong class="text-epf-purple">{{ $acteursHistorique->get($historique->acteur_id, ucfirst($historique->acteur_type)) }}</strong></span>
+                        </div>
                     </div>
                 </article>
             @empty
-                <p class="rounded-xl bg-epf-lavender px-5 py-6 text-epf-muted">Aucun événement enregistré.</p>
+                <div class="rounded-2xl border border-dashed border-purple-200 bg-epf-lavender px-5 py-8 text-center">
+                    <p class="font-semibold text-epf-purple">Aucun événement enregistré</p>
+                    <p class="mt-1 text-sm text-epf-muted">Les changements de statut et les actions importantes apparaîtront ici.</p>
+                </div>
             @endforelse
         </div>
     </section>

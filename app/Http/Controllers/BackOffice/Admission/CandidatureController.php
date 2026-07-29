@@ -78,6 +78,14 @@ class CandidatureController extends Controller
                 $filtres['date_fin'] ?? null,
                 fn (Builder $query, string $date) => $query->whereDate('submitted_at', '<=', $date),
             )
+            ->orderByRaw(
+                'CASE statut WHEN ? THEN 0 WHEN ? THEN 1 WHEN ? THEN 2 ELSE 3 END',
+                [
+                    CandidatureStatut::SOUMISE->value,
+                    CandidatureStatut::EN_TRAITEMENT_ADMISSION->value,
+                    CandidatureStatut::COMPLEMENT_ADMISSION->value,
+                ],
+            )
             ->orderByDesc('submitted_at')
             ->orderByDesc('id')
             ->paginate(15)

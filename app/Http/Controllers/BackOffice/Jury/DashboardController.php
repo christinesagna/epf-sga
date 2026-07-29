@@ -14,25 +14,36 @@ class DashboardController extends Controller
     {
         Gate::authorize('viewAnyJury', Candidature::class);
 
-        $dossiersJury = Candidature::query()
-            ->whereIn('statut', CandidatureStatut::valeursVisiblesParJury());
+        $comptesParStatut = Candidature::query()
+            ->whereIn('statut', CandidatureStatut::valeursVisiblesParJury())
+            ->selectRaw('statut, COUNT(*) as total')
+            ->groupBy('statut')
+            ->pluck('total', 'statut');
+
+        $nombre = fn (CandidatureStatut $statut): int => (int) $comptesParStatut->get($statut->value, 0);
+        $aEtudier = $nombre(CandidatureStatut::TRANSMISE_AU_JURY);
+        $complementsEnAttente = $nombre(CandidatureStatut::COMPLEMENT_JURY);
+        $decisionsRendues = $nombre(CandidatureStatut::ADMISE)
+            + $nombre(CandidatureStatut::REFUSEE);
 
         return view('back-office.jury.dashboard', [
-            'totalDossiers' => (clone $dossiersJury)->count(),
-            'aEtudier' => (clone $dossiersJury)
+            'totalDossiers' => $aEtudier + $complementsEnAttente + $decisionsRendues,
+            'aEtudier' => $aEtudier,
+            'complementsEnAttente' => $complementsEnAttente,
+            'decisionsRendues' => $decisionsRendues,
+            'dossiersATraiter' => Candidature::query()
                 ->where('statut', CandidatureStatut::TRANSMISE_AU_JURY)
-                ->count(),
-            'complementsEnAttente' => (clone $dossiersJury)
-                ->where('statut', CandidatureStatut::COMPLEMENT_JURY)
-                ->count(),
-            'decisionsRendues' => (clone $dossiersJury)
+                ->with(['candidat', 'programme', 'programmeNiveau.niveau'])
+                ->orderByDesc('updated_at')
+                ->orderByDesc('id')
+                ->limit(5)
+                ->get(),
+            'dossiersTraitesRecents' => Candidature::query()
                 ->whereIn('statut', [
                     CandidatureStatut::ADMISE,
                     CandidatureStatut::REFUSEE,
                 ])
-                ->count(),
-            'candidaturesRecentes' => (clone $dossiersJury)
-                ->with(['candidat', 'programme', 'programmeNiveau.niveau'])
+                ->with(['candidat', 'programme'])
                 ->orderByDesc('updated_at')
                 ->orderByDesc('id')
                 ->limit(5)
