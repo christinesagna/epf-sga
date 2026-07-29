@@ -127,6 +127,8 @@ class ConsultationCandidaturesTest extends TestCase
             ->assertSee('Diplôme')
             ->assertSee('Dossier complet transmis au jury.')
             ->assertSee('Agent responsable')
+            ->assertSee('1 action enregistrée')
+            ->assertSee('Action réalisée par')
             ->assertSee('lecture seule', escape: false)
             ->assertDontSee('Prendre en charge')
             ->assertDontSee('Transmettre au jury')

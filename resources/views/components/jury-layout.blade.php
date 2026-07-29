@@ -26,7 +26,18 @@
                         'bg-white text-epf-purple shadow-sm' => request()->routeIs('jury.dashboard'),
                         'text-purple-100 hover:bg-white/10' => ! request()->routeIs('jury.dashboard'),
                     ])>
-                        <span class="flex size-8 items-center justify-center rounded-lg bg-purple-100 text-xs font-bold">TB</span>
+                        <span @class([
+                            'flex size-8 items-center justify-center rounded-lg',
+                            'bg-purple-100 text-epf-purple' => request()->routeIs('jury.dashboard'),
+                            'bg-white/10 text-white' => ! request()->routeIs('jury.dashboard'),
+                        ]) aria-hidden="true">
+                            <svg data-navigation-icon="dashboard" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                                <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                                <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                                <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                            </svg>
+                        </span>
                         Tableau de bord
                     </a>
 
@@ -35,7 +46,16 @@
                         'bg-white text-epf-purple shadow-sm' => request()->routeIs('jury.candidatures.*') || request()->routeIs('jury.documents.*'),
                         'text-purple-100 hover:bg-white/10' => ! request()->routeIs('jury.candidatures.*') && ! request()->routeIs('jury.documents.*'),
                     ])>
-                        <span class="flex size-8 items-center justify-center rounded-lg bg-white/10 text-xs font-bold">DO</span>
+                        <span @class([
+                            'flex size-8 items-center justify-center rounded-lg',
+                            'bg-purple-100 text-epf-purple' => request()->routeIs('jury.candidatures.*') || request()->routeIs('jury.documents.*'),
+                            'bg-white/10 text-white' => ! request()->routeIs('jury.candidatures.*') && ! request()->routeIs('jury.documents.*'),
+                        ]) aria-hidden="true">
+                            <svg data-navigation-icon="dossiers" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z" />
+                                <path d="m9 14 2 2 4-4" />
+                            </svg>
+                        </span>
                         Dossiers
                     </a>
                 </nav>

@@ -61,18 +61,36 @@ class ConsultationCandidaturesTest extends TestCase
     {
         $agent = User::factory()->create();
         $this->creerCandidature(CandidatureStatut::BROUILLON, 'Brouillon');
-        $this->creerCandidature(CandidatureStatut::SOUMISE, 'Soumise');
+        $nouvelleCandidature = $this->creerCandidature(CandidatureStatut::SOUMISE, 'Soumise');
         $this->creerCandidature(CandidatureStatut::EN_TRAITEMENT_ADMISSION, 'Traitement', $agent);
         $this->creerCandidature(CandidatureStatut::COMPLEMENT_ADMISSION, 'Complément');
+        $dossierTransmis = $this->creerCandidature(
+            CandidatureStatut::TRANSMISE_AU_JURY,
+            'Transmise',
+            $agent,
+        );
 
         $this->actingAs($agent)
             ->get(route('admission.dashboard'))
             ->assertOk()
-            ->assertViewHas('candidaturesRecues', 3)
+            ->assertViewHas('candidaturesRecues', 4)
             ->assertViewHas('nouvellesCandidatures', 1)
             ->assertViewHas('dossiersEnTraitement', 1)
             ->assertViewHas('complementsEnAttente', 1)
-            ->assertViewHas('mesDossiers', 1)
+            ->assertViewHas('mesDossiers', 2)
+            ->assertViewHas(
+                'nouvellesATraiter',
+                fn ($dossiers): bool => $dossiers->modelKeys() === [$nouvelleCandidature->id],
+            )
+            ->assertViewHas(
+                'dossiersTransmisRecents',
+                fn ($dossiers): bool => $dossiers->modelKeys() === [$dossierTransmis->id],
+            )
+            ->assertSee('Nouvelles candidatures à prendre en charge')
+            ->assertSee('Nouveau · À prendre en charge')
+            ->assertSee('Dossiers transmis au jury récemment')
+            ->assertSee('data-navigation-icon="dashboard"', escape: false)
+            ->assertSee('data-navigation-icon="candidatures"', escape: false)
             ->assertDontSee('Brouillon');
     }
 
@@ -101,6 +119,7 @@ class ConsultationCandidaturesTest extends TestCase
             ]))
             ->assertOk()
             ->assertSee('Aminata')
+            ->assertSee('Nouveau · À prendre en charge')
             ->assertDontSee('Moussa')
             ->assertDontSee('Invisible')
             ->assertViewHas('candidatures', fn ($candidatures): bool => $candidatures->total() === 1);
@@ -114,6 +133,33 @@ class ConsultationCandidaturesTest extends TestCase
             ->assertViewHas('candidatures', fn ($candidatures): bool => $candidatures->total() === 2);
 
         $this->assertNotSame($candidatureAminata->programme_id, $candidatureMoussa->programme_id);
+    }
+
+    public function test_la_liste_place_les_nouvelles_candidatures_avant_les_dossiers_en_traitement(): void
+    {
+        $agent = User::factory()->create();
+        $nouvelleCandidature = $this->creerCandidature(
+            CandidatureStatut::SOUMISE,
+            'Nouvelle',
+            submittedAt: '2026-07-01 10:00:00',
+        );
+        $dossierEnTraitement = $this->creerCandidature(
+            CandidatureStatut::EN_TRAITEMENT_ADMISSION,
+            'Déjà traitée',
+            $agent,
+            submittedAt: '2026-07-25 10:00:00',
+        );
+
+        $this->actingAs($agent)
+            ->get(route('admission.candidatures.index'))
+            ->assertOk()
+            ->assertSee('Nouveau · À prendre en charge')
+            ->assertSee('En traitement')
+            ->assertViewHas(
+                'candidatures',
+                fn ($dossiers): bool => $dossiers->first()->id === $nouvelleCandidature->id
+                    && $dossiers->last()->id === $dossierEnTraitement->id,
+            );
     }
 
     public function test_un_agent_consulte_le_detail_soumis_mais_pas_un_brouillon(): void

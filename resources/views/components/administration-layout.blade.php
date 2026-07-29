@@ -26,7 +26,18 @@
                         'bg-white text-epf-purple shadow-sm' => request()->routeIs('administration.dashboard'),
                         'text-purple-100 hover:bg-white/10' => ! request()->routeIs('administration.dashboard'),
                     ])>
-                        <span class="flex size-8 items-center justify-center rounded-lg bg-purple-100 text-xs font-bold">TB</span>
+                        <span @class([
+                            'flex size-8 items-center justify-center rounded-lg',
+                            'bg-purple-100 text-epf-purple' => request()->routeIs('administration.dashboard'),
+                            'bg-white/10 text-white' => ! request()->routeIs('administration.dashboard'),
+                        ]) aria-hidden="true">
+                            <svg data-navigation-icon="dashboard" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                                <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                                <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                                <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                            </svg>
+                        </span>
                         Tableau de bord
                     </a>
 
@@ -35,7 +46,18 @@
                         'bg-white text-epf-purple shadow-sm' => request()->routeIs('administration.utilisateurs.*'),
                         'text-purple-100 hover:bg-white/10' => ! request()->routeIs('administration.utilisateurs.*'),
                     ])>
-                        <span class="flex size-8 items-center justify-center rounded-lg bg-white/10 text-xs font-bold">UT</span>
+                        <span @class([
+                            'flex size-8 items-center justify-center rounded-lg',
+                            'bg-purple-100 text-epf-purple' => request()->routeIs('administration.utilisateurs.*'),
+                            'bg-white/10 text-white' => ! request()->routeIs('administration.utilisateurs.*'),
+                        ]) aria-hidden="true">
+                            <svg data-navigation-icon="utilisateurs" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                                <circle cx="9" cy="7" r="4" />
+                                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                            </svg>
+                        </span>
                         Utilisateurs
                     </a>
 
@@ -44,7 +66,16 @@
                         'bg-white text-epf-purple shadow-sm' => request()->routeIs('administration.programmes.*') || request()->routeIs('administration.programme-niveaux.update'),
                         'text-purple-100 hover:bg-white/10' => ! request()->routeIs('administration.programmes.*') && ! request()->routeIs('administration.programme-niveaux.update'),
                     ])>
-                        <span class="flex size-8 items-center justify-center rounded-lg bg-white/10 text-xs font-bold">PR</span>
+                        <span @class([
+                            'flex size-8 items-center justify-center rounded-lg',
+                            'bg-purple-100 text-epf-purple' => request()->routeIs('administration.programmes.*') || request()->routeIs('administration.programme-niveaux.update'),
+                            'bg-white/10 text-white' => ! request()->routeIs('administration.programmes.*') && ! request()->routeIs('administration.programme-niveaux.update'),
+                        ]) aria-hidden="true">
+                            <svg data-navigation-icon="programmes" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 5.5A2.5 2.5 0 0 1 5.5 3H11v17H5.5A2.5 2.5 0 0 0 3 22V5.5Z" />
+                                <path d="M21 5.5A2.5 2.5 0 0 0 18.5 3H13v17h5.5A2.5 2.5 0 0 1 21 22V5.5Z" />
+                            </svg>
+                        </span>
                         Programmes
                     </a>
 
@@ -53,7 +84,17 @@
                         'bg-white text-epf-purple shadow-sm' => request()->routeIs('administration.documents.*') || request()->routeIs('administration.programme-niveaux.documents.*'),
                         'text-purple-100 hover:bg-white/10' => ! request()->routeIs('administration.documents.*') && ! request()->routeIs('administration.programme-niveaux.documents.*'),
                     ])>
-                        <span class="flex size-8 items-center justify-center rounded-lg bg-white/10 text-xs font-bold">DO</span>
+                        <span @class([
+                            'flex size-8 items-center justify-center rounded-lg',
+                            'bg-purple-100 text-epf-purple' => request()->routeIs('administration.documents.*') || request()->routeIs('administration.programme-niveaux.documents.*'),
+                            'bg-white/10 text-white' => ! request()->routeIs('administration.documents.*') && ! request()->routeIs('administration.programme-niveaux.documents.*'),
+                        ]) aria-hidden="true">
+                            <svg data-navigation-icon="documents" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                                <path d="M14 2v6h6" />
+                                <path d="M8 13h8M8 17h8" />
+                            </svg>
+                        </span>
                         Documents
                     </a>
 
@@ -62,7 +103,16 @@
                         'bg-white text-epf-purple shadow-sm' => request()->routeIs('administration.candidatures.*') || request()->routeIs('administration.candidature-documents.*'),
                         'text-purple-100 hover:bg-white/10' => ! request()->routeIs('administration.candidatures.*') && ! request()->routeIs('administration.candidature-documents.*'),
                     ])>
-                        <span class="flex size-8 items-center justify-center rounded-lg bg-white/10 text-xs font-bold">CA</span>
+                        <span @class([
+                            'flex size-8 items-center justify-center rounded-lg',
+                            'bg-purple-100 text-epf-purple' => request()->routeIs('administration.candidatures.*') || request()->routeIs('administration.candidature-documents.*'),
+                            'bg-white/10 text-white' => ! request()->routeIs('administration.candidatures.*') && ! request()->routeIs('administration.candidature-documents.*'),
+                        ]) aria-hidden="true">
+                            <svg data-navigation-icon="candidatures" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z" />
+                                <path d="m9 14 2 2 4-4" />
+                            </svg>
+                        </span>
                         Candidatures
                     </a>
                 </nav>

@@ -1,10 +1,6 @@
 <x-administration-layout>
-    <section class="rounded-3xl bg-epf-purple px-6 py-8 text-white shadow-[0_24px_70px_rgba(38,0,82,0.16)] sm:px-9">
-        <p class="text-xs font-bold uppercase tracking-[0.22em] text-red-200">Administration</p>
-        <h1 class="mt-3 text-3xl font-bold sm:text-4xl">Gestion des utilisateurs internes</h1>
-        <p class="mt-4 max-w-3xl leading-7 text-purple-100">
-            Invitez les équipes d’admission et les membres du jury, attribuez leurs rôles et contrôlez leurs accès au back-office.
-        </p>
+    <section class="rounded-xl bg-epf-purple px-5 py-3 text-white shadow-[0_14px_40px_rgba(38,0,82,0.12)] sm:px-7 sm:py-4">
+        <h1 class="text-xl font-bold sm:text-2xl">Gestion des utilisateurs internes</h1>
     </section>
 
     @if (session('status'))
